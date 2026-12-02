@@ -192,12 +192,19 @@ class WizardState:
         for key, obj in self.objects.items():
             if key not in self.selected_objects or not self.object_available(key):
                 continue
+            overrides = obj.get("mcAliases", {}) if self.sample_type == "MC" else {}
             aliases = {
-                name: obj["aliases"][name]
+                name: overrides.get(name, obj["aliases"][name])
                 for name in self.selected_variables.get(key, set())
                 if name in obj.get("aliases", {}) and self.variable_available(key, name)
             }
-            objects[key] = {"folder": obj["folder"], "index_name": obj.get("indexName"), "aliases": aliases}
+            columns = {name: entry for name, entry in obj.get("columns", {}).items() if name in aliases}
+            objects[key] = {
+                "folder": obj["folder"],
+                "index_name": obj.get("indexName"),
+                "aliases": aliases,
+                "columns": columns,
+            }
         return {"inputFormat": self.input_format, "sampleType": self.sample_type, "objects": objects}
 
 

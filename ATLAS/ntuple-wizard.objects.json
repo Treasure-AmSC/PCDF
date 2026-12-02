@@ -3,7 +3,7 @@
     "title": "Events",
     "folder": "Event",
     "indexName": "eventIndex",
-    "description": "Run and event numbers, lumiBlock, and beam-spot coordinates from EventInfo.",
+    "description": "Run and event numbers, lumiBlock, and beam-spot coordinates from EventInfo. Simulation adds the dataset ID and a normalized event weight.",
     "recommended": true,
     "aliases": {
       "runNumber": "EventInfoAuxDyn.runNumber",
@@ -11,7 +11,26 @@
       "lumiBlock": "EventInfoAuxDyn.lumiBlock",
       "beamX": "EventInfoAuxDyn.beamPosX",
       "beamY": "EventInfoAuxDyn.beamPosY",
-      "beamZ": "EventInfoAuxDyn.beamPosZ"
+      "beamZ": "EventInfoAuxDyn.beamPosZ",
+      "mcChannelNumber": "EventInfoAuxDyn.mcChannelNumber",
+      "weight": "EventInfoAuxDyn.mcEventWeights[:, 0] * EventInfoAuxDyn.PileupWeight_NOSYS"
+    },
+    "mcAliases": {
+      "runNumber": "EventInfoAuxDyn.RandomRunNumber"
+    },
+    "mcOnlyVariables": [
+      "mcChannelNumber",
+      "weight"
+    ],
+    "columns": {
+      "runNumber": { "unit": "", "description": "Run number. For simulation, the data run that pileup reweighting assigned to the event (RandomRunNumber)." },
+      "eventNumber": { "unit": "", "description": "Event number within the run." },
+      "lumiBlock": { "unit": "", "description": "Luminosity block within the run." },
+      "beamX": { "unit": "mm", "description": "Beam-spot x position." },
+      "beamY": { "unit": "mm", "description": "Beam-spot y position." },
+      "beamZ": { "unit": "mm", "description": "Beam-spot z position." },
+      "mcChannelNumber": { "unit": "", "description": "Dataset ID (DSID) of the simulated process." },
+      "weight": { "unit": "dimensionless", "description": "Generator weight times pileup weight, divided by the dataset's sum of generator weights from metadata.yaml. Multiply by cross-section, filter efficiency and luminosity to get expected event counts." }
     },
     "sizeEstimate": {
       "baseBytesPerEvent": 7.129,
@@ -21,7 +40,9 @@
         "lumiBlock": 0.367,
         "beamX": 0.070,
         "beamY": 0.070,
-        "beamZ": 0.068
+        "beamZ": 0.068,
+        "mcChannelNumber": 0.0,
+        "weight": 8.0
       }
     }
   },
@@ -50,6 +71,13 @@
     "mcOnlyVariables": [
       "flavor"
     ],
+    "columns": {
+      "pt": { "unit": "MeV", "description": "Transverse momentum." },
+      "eta": { "unit": "", "description": "Pseudorapidity." },
+      "phi": { "unit": "rad", "description": "Azimuthal angle." },
+      "m": { "unit": "MeV", "description": "Mass." },
+      "flavor": { "unit": "", "description": "PDG ID of the truth parton matched to the jet (PartonTruthLabelID)." }
+    },
     "sizeEstimate": {
       "baseBytesPerEvent": 21.091,
       "variables": {
@@ -95,6 +123,12 @@
         "CHSGNeutralParticleFlowObjectsAuxDyn.m"
       ]
     },
+    "columns": {
+      "pt": { "unit": "MeV", "description": "Transverse momentum." },
+      "eta": { "unit": "", "description": "Pseudorapidity." },
+      "phi": { "unit": "rad", "description": "Azimuthal angle." },
+      "m": { "unit": "MeV", "description": "Mass." }
+    },
     "sizeEstimate": {
       "baseBytesPerEvent": 164.003,
       "variables": {
@@ -120,6 +154,13 @@
       "phi": "InDetTrackParticlesAuxDyn.phi",
       "d0": "InDetTrackParticlesAuxDyn.d0",
       "z0": "InDetTrackParticlesAuxDyn.z0"
+    },
+    "columns": {
+      "q_p": { "unit": "1/MeV", "description": "Charge divided by momentum (qOverP)." },
+      "theta": { "unit": "rad", "description": "Polar angle." },
+      "phi": { "unit": "rad", "description": "Azimuthal angle." },
+      "d0": { "unit": "mm", "description": "Transverse impact parameter." },
+      "z0": { "unit": "mm", "description": "Longitudinal impact parameter." }
     },
     "sizeEstimate": {
       "baseBytesPerEvent": 158.182,
@@ -157,6 +198,13 @@
     "mcOnlyVariables": [
       "truth"
     ],
+    "columns": {
+      "pt": { "unit": "MeV", "description": "Transverse momentum." },
+      "eta": { "unit": "", "description": "Pseudorapidity." },
+      "phi": { "unit": "rad", "description": "Azimuthal angle." },
+      "m": { "unit": "MeV", "description": "Mass." },
+      "truth": { "unit": "", "description": "R10TruthLabel_R22v1 code of the large-R jet." }
+    },
     "sizeEstimate": {
       "baseBytesPerEvent": 8.328,
       "variables": {
@@ -192,6 +240,13 @@
     "mcOnlyVariables": [
       "truth"
     ],
+    "columns": {
+      "pt": { "unit": "MeV", "description": "Transverse momentum." },
+      "eta": { "unit": "", "description": "Pseudorapidity." },
+      "phi": { "unit": "rad", "description": "Azimuthal angle." },
+      "charge": { "unit": "e", "description": "Electric charge." },
+      "truth": { "unit": "", "description": "MC truth classification type (truthType)." }
+    },
     "sizeEstimate": {
       "baseBytesPerEvent": 7.842,
       "variables": {
@@ -227,6 +282,13 @@
     "mcOnlyVariables": [
       "truth"
     ],
+    "columns": {
+      "pt": { "unit": "MeV", "description": "Transverse momentum." },
+      "eta": { "unit": "", "description": "Pseudorapidity." },
+      "phi": { "unit": "rad", "description": "Azimuthal angle." },
+      "charge": { "unit": "e", "description": "Electric charge." },
+      "truth": { "unit": "", "description": "MC truth classification type (truthType)." }
+    },
     "sizeEstimate": {
       "baseBytesPerEvent": 7.666,
       "variables": {
@@ -261,6 +323,12 @@
     "mcOnlyVariables": [
       "truth"
     ],
+    "columns": {
+      "pt": { "unit": "MeV", "description": "Transverse momentum." },
+      "eta": { "unit": "", "description": "Pseudorapidity." },
+      "phi": { "unit": "rad", "description": "Azimuthal angle." },
+      "truth": { "unit": "", "description": "MC truth classification type (truthType)." }
+    },
     "sizeEstimate": {
       "baseBytesPerEvent": 10.298,
       "variables": {
@@ -286,6 +354,10 @@
     "aliases": {
       "px": "MET_Core_AnalysisMETAuxDyn.mpx",
       "py": "MET_Core_AnalysisMETAuxDyn.mpy"
+    },
+    "columns": {
+      "px": { "unit": "MeV", "description": "x component of the missing transverse momentum." },
+      "py": { "unit": "MeV", "description": "y component of the missing transverse momentum." }
     },
     "sizeEstimate": {
       "baseBytesPerEvent": 5.738,

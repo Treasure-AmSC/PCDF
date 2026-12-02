@@ -758,7 +758,12 @@
         .map(([key, object]) => [key, {
           folder: object.folder,
           index_name: object.indexName || null,
-          aliases: Object.fromEntries(selectedVariables(key).map((name) => [name, object.aliases[name]]))
+          aliases: Object.fromEntries(selectedVariables(key).map((name) => [
+            name,
+            (state.sampleType === "MC" && object.mcAliases?.[name]) || object.aliases[name]
+          ])),
+          columns: Object.fromEntries(Object.entries(object.columns || {})
+            .filter(([name]) => selectedVariables(key).includes(name)))
         }]));
       return { inputFormat: state.inputFormat, sampleType: state.sampleType, objects };
     }

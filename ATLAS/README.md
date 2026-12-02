@@ -20,7 +20,7 @@ Both wizards produce the same tar bundle. You choose the input format, the sampl
 
 `run-pcdf.sh` and the submit file are included only when batch file generation is on.
 
-Two input rules shape the output. PHYSLITE input turns off jet constituents, because the charged and neutral PFO constituent containers are not available in PHYSLITE. Collision data omits the simulation-only truth and flavor labels and keeps `lumiBlock` in the Event table.
+Two input rules shape the output. PHYSLITE input turns off jet constituents, because the charged and neutral PFO constituent containers are not available in PHYSLITE. Collision data omits the simulation-only truth and flavor labels and keeps `lumiBlock` in the Event table. Simulation adds `mcChannelNumber` and a normalized `weight` to the Event table, and fills `runNumber` from `RandomRunNumber`, the data run that pileup reweighting assigned to each event. `weight` is the generator weight times the pileup weight, divided by the dataset's total generator weight. Multiply it by cross-section, filter efficiency and luminosity to get expected event counts. The converter also writes `metadata.yaml` to the output directory. It holds each dataset's totals (`sumOfWeights`, `sumOfWeightsSquared`, `nAcceptedEvents`, `nFiles`) and the unit and meaning of every column. You can add your own entries to it.
 
 The hand-written `ATLAS/ntuple-maker.py` is legacy and kept for reference only.
 

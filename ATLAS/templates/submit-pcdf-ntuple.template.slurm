@@ -97,6 +97,7 @@ physical_cores_on_node() {
 export UV_CACHE_DIR="${SCRATCH:-$HOME}/.cache/uv"
 echo "{{@common.preparing-environment}}"
 uv run "$PYTHON_SCRIPT" --help >/dev/null
+uv run "$PYTHON_SCRIPT" "$INPUT_MANIFEST" -o "$OUTPUT_BASE" --prepare-metadata
 
 PAYLOAD_SCRIPT="$RUN_DIR/convert-${SLURM_JOB_ID}.sh"
 cat > "$PAYLOAD_SCRIPT" <<'PCDF_PAYLOAD'

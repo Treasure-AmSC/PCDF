@@ -21,6 +21,7 @@ from ntuple_wizard_core import (
     build_condor,
     build_python,
     build_readme,
+    build_slurm,
     render_bundle_template,
     write_bundle,
 )
@@ -369,7 +370,12 @@ class ManifestHelperTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             calls = uv_log.read_text().splitlines()
             self.assertIn("run ./code/ntuple-maker-jetmod1.py --help", calls)
-            conversions = sorted(call for call in calls if not call.endswith("--help"))
+            self.assertIn(
+                f"run ./code/ntuple-maker-jetmod1.py {bundle}/inputs.txt -o output --prepare-metadata", calls
+            )
+            conversions = sorted(
+                call for call in calls if not call.endswith(("--help", "--prepare-metadata"))
+            )
             self.assertEqual(
                 conversions,
                 [
@@ -378,6 +384,24 @@ class ManifestHelperTest(unittest.TestCase):
                 ],
             )
             self.assertEqual(len(list((bundle / "logs").glob("pcdf-ntuple-local-*.out"))), 2)
+
+    def test_simulation_config_has_one_weight_and_the_random_run_number(self) -> None:
+        simulation = WizardState(sample_type="MC").selected_config()["objects"]["Event"]
+        self.assertIn("weight", simulation["aliases"])
+        self.assertEqual(simulation["aliases"]["runNumber"], "EventInfoAuxDyn.RandomRunNumber")
+        self.assertEqual(simulation["columns"]["weight"]["unit"], "dimensionless")
+        for name in ("mcWeight", "pileupWeight", "sumOfWeights"):
+            self.assertNotIn(name, simulation["aliases"])
+
+    def test_collision_data_keeps_the_recorded_run_number_and_no_weight(self) -> None:
+        data = WizardState(sample_type="DATA").selected_config()["objects"]["Event"]
+        self.assertEqual(data["aliases"]["runNumber"], "EventInfoAuxDyn.runNumber")
+        self.assertNotIn("weight", data["aliases"])
+        self.assertNotIn("mcChannelNumber", data["aliases"])
+
+    def test_slurm_script_prepares_metadata_before_converting(self) -> None:
+        text = build_slurm(WizardState(), Path("."))
+        self.assertIn('"$INPUT_MANIFEST" -o "$OUTPUT_BASE" --prepare-metadata', text)
 
     def test_htcondor_requirements_are_optional(self) -> None:
         submit_text = build_condor(WizardState(scheduler="condor"), Path("."))

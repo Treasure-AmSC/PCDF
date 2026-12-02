@@ -1174,6 +1174,32 @@ Incomplete or conflicting output partitions: {{DETAIL}}
 @@ converter.missing-branch
 The input does not contain a selected branch: {{INPUT}}: {{ERROR}}
 
+@@ converter.cutbookkeepers-unreadable
+Cannot read the sum of weights from the CutBookkeeper metadata in {{INPUT}}: {{ERROR}}
+
+@@ converter.metadata-missing
+The event weight needs {{PATH}}, which does not exist. Run the converter with --prepare-metadata on the manifest first.
+
+@@ converter.metadata-no-dataset
+{{PATH}} has no sumOfWeights for dataset {{CHANNEL}}. Run the converter with --prepare-metadata on a manifest that includes it.
+
+@@ converter.mixed-datasets
+The input file {{INPUT}} mixes {{COUNT}} datasets, so its events cannot share one normalization
+
+@@ converter.metadata-header
+# PCDF output metadata. You can edit the column descriptions and add your own
+# entries anywhere outside the datasets block. The converter reads only
+# datasets.<dataset ID>.sumOfWeights, and --prepare-metadata rewrites that block.
+
+@@ converter.metadata-written
+Wrote {{PATH}} with totals for {{COUNT}} datasets
+
+@@ converter.help-metadata
+Metadata file with the dataset totals. Defaults to metadata.yaml in the output directory.
+
+@@ converter.help-prepare-metadata
+Treat INPUT as a manifest, write the column descriptions and dataset totals to the metadata file, and stop.
+
 @@ converter.skipping-unreadable
 WARNING: Skipping unreadable input {{INPUT}}: {{ERROR}}
 
@@ -1376,6 +1402,12 @@ Run the conversions on this machine now
 
 @@ runner.nothing-run
 The manifest is ready. Nothing was run.
+
+@@ runner.step-metadata
+Reading the dataset totals for the event weights
+
+@@ runner.metadata-failed
+Could not prepare metadata.yaml: {{DETAIL}}
 
 @@ runner.step-local
 [bold]2. Running the conversions on this machine[/bold]

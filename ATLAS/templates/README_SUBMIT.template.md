@@ -26,6 +26,19 @@ Its low 48 bits give the position of the row within its table in that file.
 Event rows include `lumiBlock`. When the wizard is set to collision data, the
 converter omits simulation-only truth and flavor labels.
 
+For simulation, Event rows also hold `mcChannelNumber` and `weight`, and
+`runNumber` is the data run that pileup reweighting assigned to the event.
+`weight` is the generator weight times the pileup weight, divided by the
+dataset's total generator weight. Multiply it by cross-section, filter
+efficiency and luminosity to get expected event counts.
+
+Before converting, the job writes `metadata.yaml` in the output directory. It
+holds the totals for each dataset in the manifest (`sumOfWeights`,
+`sumOfWeightsSquared`, `nAcceptedEvents`, `nFiles`) and the unit and meaning of
+every column. The converter reads only each dataset's `sumOfWeights`, so you can
+add your own entries. Convert all files of a dataset in one manifest, because
+the total comes from the manifest.
+
 If the filename has no ATLAS task ID and file number, the converter uses the
 ROOT UUID stored in the file. A UUID is a 128-bit file ID. The output path is:
 

@@ -265,6 +265,17 @@ def available_cpus() -> int:
         return os.cpu_count() or 1
 
 
+def prepare_metadata(console: Console, settings: LocalRun) -> None:
+    """Write metadata.yaml first, because each job needs the dataset totals to normalize its weights."""
+    console.print(message("runner.step-metadata"))
+    result = command_output([
+        "uv", "run", settings.python_script, str(settings.manifest),
+        "-o", settings.output_base, "--prepare-metadata",
+    ])
+    if result.returncode:
+        raise RuntimeError(message("runner.metadata-failed", DETAIL=result.stderr.strip() or result.stdout.strip()))
+
+
 def run_locally(console: Console, settings: LocalRun) -> None:
     """Run one conversion per manifest entry on this machine and wait for all of them."""
     if not settings.manifest.is_file():
@@ -288,6 +299,7 @@ def run_locally(console: Console, settings: LocalRun) -> None:
     prepared = command_output(["uv", "run", settings.python_script, "--help"])
     if prepared.returncode:
         raise RuntimeError(message("runner.prepare-failed", DETAIL=prepared.stderr.strip() or prepared.stdout.strip()))
+    prepare_metadata(console, settings)
 
     logs = BUNDLE_DIRECTORY / "logs"
     logs.mkdir(exist_ok=True)
@@ -402,6 +414,8 @@ def main() -> int:
         return 0
     job_id = ""
     try:
+        if scheduler.name == "HTCondor":
+            prepare_metadata(console, local_run_settings())
         job_id = scheduler.submit()
         console.print(message("runner.step-submitted", SCHEDULER=scheduler.name, JOB=job_id))
         if scheduler.name == "SLURM":
