@@ -16,6 +16,7 @@ an output directory to get files that any static web host can serve:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -87,6 +88,15 @@ def json_for_script(value: object) -> Markup:
     return Markup(text)
 
 
+def file_version(name: str) -> str:
+    """Return a short content hash for the query string of a script or stylesheet URL.
+
+    The hash changes whenever the file does, so a browser that cached an older
+    copy fetches the new one instead of pairing it with a newer page.
+    """
+    return hashlib.sha256((ATLAS_DIR / name).read_bytes()).hexdigest()[:10]
+
+
 def render_wizard_html(asset_prefix: str = "") -> str:
     """Return the finished page. asset_prefix is put before the CSS and JS file names."""
     environment = Environment(loader=FileSystemLoader(ATLAS_DIR), autoescape=True)
@@ -94,6 +104,8 @@ def render_wizard_html(asset_prefix: str = "") -> str:
     return template.render(
         t=text,
         asset_prefix=asset_prefix,
+        css_version=file_version("ntuple-wizard.css"),
+        js_version=file_version("ntuple-wizard.js"),
         objects_json=script_safe(OBJECTS_PATH.read_text()),
         runtime_text_json=json_for_script(runtime_text()),
         templates={

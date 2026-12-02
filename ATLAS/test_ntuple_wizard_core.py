@@ -44,6 +44,14 @@ def rendered_script(name: str) -> Path:
 class WizardPageTest(unittest.TestCase):
     ATLAS_DIR = Path(__file__).parent
 
+    def test_script_and_stylesheet_urls_carry_a_content_hash(self) -> None:
+        import hashlib
+
+        page = render_wizard_html()
+        for name in ("ntuple-wizard.js", "ntuple-wizard.css"):
+            digest = hashlib.sha256((self.ATLAS_DIR / name).read_bytes()).hexdigest()[:10]
+            self.assertIn(f"{name}?v={digest}", page)
+
     def test_page_keys_all_exist_in_the_catalog(self) -> None:
         source = (self.ATLAS_DIR / "ntuple-wizard.html.j2").read_text()
         used = set(re.findall(r"\bt\('([a-z0-9.-]+)'", source))
@@ -139,8 +147,8 @@ class WizardPageTest(unittest.TestCase):
             names = {path.name for path in Path(temporary).iterdir()}
             self.assertEqual(names, {"index.html", "ntuple-wizard.css", "ntuple-wizard.js", "assets"})
             page = (Path(temporary) / "index.html").read_text()
-            self.assertIn('href="ntuple-wizard.css"', page)
-            self.assertIn('src="ntuple-wizard.js"', page)
+            self.assertRegex(page, r'href="ntuple-wizard\.css\?v=[0-9a-f]{10}"')
+            self.assertRegex(page, r'src="ntuple-wizard\.js\?v=[0-9a-f]{10}"')
 
 
 class ManifestPromptTest(unittest.TestCase):
