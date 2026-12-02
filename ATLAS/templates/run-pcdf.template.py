@@ -265,15 +265,23 @@ def available_cpus() -> int:
         return os.cpu_count() or 1
 
 
-def prepare_metadata(console: Console, settings: LocalRun) -> None:
+def prepare_metadata(console: Console, settings: LocalRun, workers: int | None = None) -> None:
     """Write metadata.yaml first, because each job needs the dataset totals to normalize its weights."""
     console.print(message("runner.step-metadata"))
-    result = command_output([
-        "uv", "run", settings.python_script, str(settings.manifest),
-        "-o", settings.output_base, "--prepare-metadata",
-    ])
+    # The converter draws a progress bar, so its output is not captured.
+    command = ["uv", "run", settings.python_script, str(settings.manifest), "-o", settings.output_base, "--prepare-metadata"]
+    if workers:
+        command += ["--workers", str(workers)]
+    try:
+        result = subprocess.run(
+            command,
+            check=False,
+            cwd=BUNDLE_DIRECTORY,
+        )
+    except FileNotFoundError as error:
+        raise RuntimeError(message("runner.command-not-found", COMMAND="uv")) from error
     if result.returncode:
-        raise RuntimeError(message("runner.metadata-failed", DETAIL=result.stderr.strip() or result.stdout.strip()))
+        raise RuntimeError(message("runner.metadata-failed"))
 
 
 def run_locally(console: Console, settings: LocalRun) -> None:
@@ -299,7 +307,7 @@ def run_locally(console: Console, settings: LocalRun) -> None:
     prepared = command_output(["uv", "run", settings.python_script, "--help"])
     if prepared.returncode:
         raise RuntimeError(message("runner.prepare-failed", DETAIL=prepared.stderr.strip() or prepared.stdout.strip()))
-    prepare_metadata(console, settings)
+    prepare_metadata(console, settings, workers)
 
     logs = BUNDLE_DIRECTORY / "logs"
     logs.mkdir(exist_ok=True)

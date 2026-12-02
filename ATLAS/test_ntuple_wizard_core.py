@@ -426,10 +426,10 @@ class ManifestHelperTest(unittest.TestCase):
             calls = uv_log.read_text().splitlines()
             self.assertIn("run ./code/ntuple-maker-jetmod1.py --help", calls)
             self.assertIn(
-                f"run ./code/ntuple-maker-jetmod1.py {bundle}/inputs.txt -o output --prepare-metadata", calls
+                f"run ./code/ntuple-maker-jetmod1.py {bundle}/inputs.txt -o output --prepare-metadata --workers 2", calls
             )
             conversions = sorted(
-                call for call in calls if not call.endswith(("--help", "--prepare-metadata"))
+                call for call in calls if not call.endswith(("--help", "--workers 2"))
             )
             self.assertEqual(
                 conversions,

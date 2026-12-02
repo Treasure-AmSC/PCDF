@@ -1200,6 +1200,12 @@ Metadata file with the dataset totals. Defaults to metadata.yaml in the output d
 @@ converter.help-prepare-metadata
 Treat INPUT as a manifest, write the column descriptions and dataset totals to the metadata file, and stop.
 
+@@ converter.progress-totals
+Reading dataset totals
+
+@@ converter.help-workers
+Number of processes that read the dataset totals with --prepare-metadata. The default is the number of CPUs available to this job.
+
 @@ converter.skipping-unreadable
 WARNING: Skipping unreadable input {{INPUT}}: {{ERROR}}
 
@@ -1407,7 +1413,7 @@ The manifest is ready. Nothing was run.
 Reading the dataset totals for the event weights
 
 @@ runner.metadata-failed
-Could not prepare metadata.yaml: {{DETAIL}}
+Could not prepare metadata.yaml. The output above says why.
 
 @@ runner.step-local
 [bold]2. Running the conversions on this machine[/bold]
