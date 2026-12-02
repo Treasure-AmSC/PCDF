@@ -1557,10 +1557,13 @@ The dataset is already copied to NERSC_LOCALGROUPDISK.
 @@ manifest.option-dtn
 You want to download a Rucio dataset on a NERSC DTN before SLURM submission.
 
-@@ manifest.hidden-option-2
+@@ manifest.unavailable-option-2
 [dim]Option 2 is not available: {{REASON}}.[/dim]
 
-@@ manifest.hidden-option-3
+@@ manifest.check-timed-out
+[dim]Option {{OPTION}} is not available: looking for its tools took longer than {{SECONDS}} seconds. /cvmfs may be unreachable on this machine.[/dim]
+
+@@ manifest.unavailable-option-3
 [dim]Option 3 is not available: voms-proxy-init or ssh was not found.[/dim]
 
 @@ manifest.source-prompt

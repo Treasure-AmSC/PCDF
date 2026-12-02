@@ -160,6 +160,53 @@ class ManifestPromptTest(unittest.TestCase):
         self.assertIn("\x02", shown)
         self.assertTrue(shown.endswith(": "))
 
+    def load_manifest_helper(self):
+        helper = rendered_script("make-manifest.template.py")
+        spec = importlib.util.spec_from_file_location("make_manifest_menu_test", helper)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_menu_and_local_source_do_not_look_for_grid_tools(self) -> None:
+        # Looking for voms-proxy-init can touch /cvmfs, which blocks on a slow mount.
+        module = self.load_manifest_helper()
+        with (
+            mock.patch.object(module, "parse_args", return_value=mock.Mock(scheduler="slurm")),
+            mock.patch.object(module, "grid_tool", side_effect=AssertionError("grid_tool called")),
+            mock.patch.object(module, "rucio_sources_unavailable", side_effect=AssertionError("rucio checked")),
+            mock.patch.object(module.Prompt, "ask", side_effect=["1"]),
+            mock.patch.object(module, "prompt_directory", side_effect=RuntimeError("stop here")),
+        ):
+            self.assertEqual(module.main(), 2)
+
+    def test_an_unavailable_source_is_explained_and_the_menu_asks_again(self) -> None:
+        module = self.load_manifest_helper()
+        with (
+            mock.patch.object(module, "parse_args", return_value=mock.Mock(scheduler="condor")),
+            mock.patch.object(module, "rucio_sources_unavailable", return_value="no Rucio configuration was found"),
+            mock.patch.object(module.Prompt, "ask", side_effect=["2", "1"]) as ask,
+            mock.patch.object(module, "prompt_directory", side_effect=RuntimeError("stop here")),
+            mock.patch.object(module.Console, "print") as show,
+        ):
+            self.assertEqual(module.main(), 2)
+        self.assertEqual(ask.call_count, 2)
+        self.assertTrue(any("no Rucio configuration was found" in str(call) for call in show.call_args_list))
+
+    def test_a_blocked_check_gives_up_instead_of_stalling_the_menu(self) -> None:
+        import threading
+
+        module = self.load_manifest_helper()
+        release = threading.Event()
+        self.addCleanup(release.set)
+        started = time.monotonic()
+        with (
+            mock.patch.object(module, "CHECK_SECONDS", 0.2),
+            mock.patch.object(module, "rucio_sources_unavailable", side_effect=lambda: release.wait(30)),
+        ):
+            reason = module.source_unavailable("2")
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertIn("took longer than 0.2 seconds", reason)
+
     def test_pressing_enter_on_a_default_ends_the_line(self) -> None:
         try:
             import pty

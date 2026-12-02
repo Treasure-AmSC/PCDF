@@ -14,6 +14,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 from tempfile import NamedTemporaryFile, gettempdir
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -100,6 +101,36 @@ def rucio_sources_unavailable() -> str | None:
     ):
         return message("manifest.no-proxy-tool")
     return None
+
+
+CHECK_SECONDS = 10
+
+
+def source_unavailable(source: str) -> str | None:
+    """Explain why a manifest source cannot be used, or return None when it can.
+
+    Only the chosen source is checked, and only after the user picks it.
+    Looking for grid tools touches /cvmfs, and a stat on an unreachable mount
+    can block for minutes. A blocked stat cannot be interrupted, so the check
+    runs in a daemon thread that is abandoned after CHECK_SECONDS.
+    """
+    def check() -> str | None:
+        if source == "2":
+            reason = rucio_sources_unavailable()
+            return message("manifest.unavailable-option-2", REASON=reason) if reason else None
+        if source == "3" and not (grid_tool("voms-proxy-init") and shutil.which("ssh")):
+            return message("manifest.unavailable-option-3")
+        return None
+
+    outcome: list[str | None] = []
+    worker = threading.Thread(target=lambda: outcome.append(check()), daemon=True)
+    worker.start()
+    worker.join(CHECK_SECONDS)
+    if not outcome:
+        return message("manifest.check-timed-out", OPTION=source, SECONDS=CHECK_SECONDS)
+    return outcome[0]
+
+
 REMOTE_DTN_DOWNLOAD = r'''set -euo pipefail
 
 did="$1"
@@ -493,24 +524,18 @@ def main() -> int:
     choices.add_column(message("manifest.column-option"), style="bold cyan", no_wrap=True)
     choices.add_column(message("manifest.column-use"))
     choices.add_row("1", message("manifest.option-local"))
-    source_choices = ["1"]
-    hidden: list[str] = []
-    unavailable = rucio_sources_unavailable()
-    if unavailable is None:
-        choices.add_row("2", message("manifest.option-replicas"))
-        source_choices.append("2")
-    else:
-        hidden.append(message("manifest.hidden-option-2", REASON=unavailable))
+    choices.add_row("2", message("manifest.option-replicas"))
+    source_choices = ["1", "2"]
     if args.scheduler == "slurm":
-        if grid_tool("voms-proxy-init") and shutil.which("ssh"):
-            choices.add_row("3", message("manifest.option-dtn"))
-            source_choices.append("3")
-        else:
-            hidden.append(message("manifest.hidden-option-3"))
+        choices.add_row("3", message("manifest.option-dtn"))
+        source_choices.append("3")
     console.print(choices)
-    for note in hidden:
-        console.print(note)
-    source = Prompt.ask(message("manifest.source-prompt"), choices=source_choices, default="1")
+    while True:
+        source = Prompt.ask(message("manifest.source-prompt"), choices=source_choices, default="1")
+        reason = source_unavailable(source)
+        if reason is None:
+            break
+        console.print(reason)
     try:
         if source == "1":
             root = prompt_directory(console)
