@@ -271,6 +271,10 @@ def write_metadata(path, totals):
     else the user adds, comments included, stays exactly as written.
     """
     text = path.read_text() if path.exists() else message("converter.metadata-header") + "\n"
+    # A converter generated without column descriptions leaves an empty
+    # section behind. Drop it so that the current descriptions replace it.
+    empty = "columns: {}\n"
+    text = text[len(empty) :] if text.startswith(empty) else text.replace("\n" + empty, "\n")
     if not (text.startswith("columns:") or "\ncolumns:" in text):
         columns = {
             config["folder"]: config["columns"]

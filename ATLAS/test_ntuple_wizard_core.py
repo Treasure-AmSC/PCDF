@@ -446,6 +446,29 @@ class ManifestHelperTest(unittest.TestCase):
         self.assertNotIn("weight", data["aliases"])
         self.assertNotIn("mcChannelNumber", data["aliases"])
 
+    def test_an_empty_columns_section_is_replaced_by_the_current_descriptions(self) -> None:
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("PyYAML is not installed here")
+        source = build_python(WizardState(sample_type="MC"))
+        namespace: dict[str, object] = {"__name__": "converter_for_test"}
+        # Run only the metadata helpers, which need nothing beyond PyYAML.
+        start = source.index("DATASETS_BEGIN =")
+        stop = source.index("def check_links_in_range(")
+        header = source[: source.index("def message(")]
+        exec("import os, re\nfrom pathlib import Path\nimport click, yaml\n", namespace)
+        exec(header[header.index("OBJECTS ="):], namespace)
+        exec(source[source.index("def message("): source.index("JET_LINK_ALIASES")], namespace)
+        exec(source[start:stop], namespace)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "metadata.yaml"
+            path.write_text("# mine\n\ncolumns: {}\n\nproduction: test\n")
+            namespace["write_metadata"](path, {})
+            result = yaml.safe_load(path.read_text())
+        self.assertIn("weight", result["columns"]["Event"])
+        self.assertEqual(result["production"], "test")
+
     def test_slurm_script_prepares_metadata_before_converting(self) -> None:
         text = build_slurm(WizardState(), Path("."))
         self.assertIn('"$INPUT_MANIFEST" -o "$OUTPUT_BASE" --prepare-metadata', text)
